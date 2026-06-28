@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول رسوم التوصيل - الكامل لمواد البناء</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Tajawal', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%); color: white; padding: 32px 24px 24px; text-align: center; position: relative; overflow: hidden; }
+  header::before { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(229,160,13,0.12); border-radius: 50%; }
+  header::after { content: ''; position: absolute; bottom: -60px; left: -20px; width: 160px; height: 160px; background: rgba(229,160,13,0.08); border-radius: 50%; }
+  .header-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+  header h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; position: relative; }
+  header p { font-size: 13px; color: #e5a00d; font-weight: 500; position: relative; }
+  .warehouse-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(229,160,13,0.2); border: 1px solid rgba(229,160,13,0.4); color: #e5a00d; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 12px; position: relative; }
+  .legend { display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; background: white; border-bottom: 1px solid #e8eaf0; }
+  .legend-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; color: #555; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .search-bar { padding: 12px 16px; background: white; border-bottom: 1px solid #e8eaf0; display: flex; gap: 8px; }
+  .search-bar input { flex: 1; padding: 10px 16px; border: 1.5px solid #dde1ec; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-size: 14px; outline: none; color: #1a1a2e; background: #f8f9fc; }
+  .search-bar input:focus { border-color: #0f3460; background: white; }
+  .edit-btn { padding: 10px 18px; background: #e5a00d; color: white; border: none; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .edit-btn:hover { background: #c8880a; }
+  .save-btn { padding: 10px 18px; background: #2e7d32; color: white; border: none; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: none; }
+  .save-btn:hover { background: #1b5e20; }
+  .table-wrapper { padding: 12px 16px 80px; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  thead tr { background: #1a1a2e; color: white; }
+  thead th { padding: 13px 12px; font-size: 12px; font-weight: 700; text-align: right; }
+  thead th:last-child { text-align: center; }
+  tbody tr { border-bottom: 1px solid #f0f2f8; transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f8f9fc; }
+  td { padding: 11px 12px; font-size: 13px; vertical-align: middle; }
+  .rank { font-size: 11px; font-weight: 700; color: #888; }
+  .neighborhood { font-weight: 600; color: #1a1a2e; }
+  .distance { color: #666; font-size: 12px; white-space: nowrap; }
+  .zone-badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .zone-1 { background: #e8f5e9; color: #2e7d32; }
+  .zone-2 { background: #e3f2fd; color: #1565c0; }
+  .zone-3 { background: #fff8e1; color: #f57f17; }
+  .zone-4 { background: #fce4ec; color: #c62828; }
+  .price-cell { text-align: center; }
+  .price-tag { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; border-radius: 8px; padding: 5px 10px; font-size: 13px; min-width: 54px; cursor: pointer; transition: transform 0.1s; }
+  .price-tag:hover { transform: scale(1.05); }
+  .edit-mode .price-tag { border: 2px dashed #e5a00d; }
+  .price-input { width: 70px; padding: 4px 8px; border: 2px solid #e5a00d; border-radius: 8px; font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 800; text-align: center; outline: none; display: none; }
+  .hidden { display: none; }
+  .stats-bar { display: flex; justify-content: space-around; padding: 14px 16px; background: white; border-bottom: 1px solid #e8eaf0; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 18px; font-weight: 800; color: #0f3460; }
+  .stat-label { font-size: 10px; color: #888; margin-top: 2px; }
+  .footer-note { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e8eaf0; padding: 10px 16px; font-size: 11px; color: #888; text-align: center; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); }
+  .count-label { font-size: 12px; color: #888; padding: 8px 0 4px; display: block; }
+  .edit-notice { display: none; background: #fff8e1; border: 1px solid #e5a00d; padding: 10px 16px; font-size: 12px; color: #7a5c00; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">📦</span>
+  <h1>رسوم التوصيل لأحياء جدة</h1>
+  <p>مرتبة من الأقرب إلى الأبعد</p>
+  <div class="warehouse-badge">📍 المستودع: بن سحاق — كيلو 14</div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num" id="total-count">80</div><div class="stat-label">حي</div></div>
+  <div class="stat"><div class="stat-num" id="min-price">25 ﷼</div><div class="stat-label">أدنى رسوم</div></div>
+  <div class="stat"><div class="stat-num" id="max-price">150 ﷼</div><div class="stat-label">أعلى رسوم</div></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4caf50"></div> قريب جداً (0–8 كم)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2196f3"></div> قريب (8–18 كم)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div> متوسط (18–28 كم)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f44336"></div> بعيد (+28 كم)</div>
+</div>
+
+<div class="edit-notice" id="editNotice">✏️ وضع التعديل — اضغط على أي سعر لتغييره، ثم اضغط "حفظ التعديلات"</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="🔍  ابحث عن حي..." oninput="filterTable()">
+  <button class="edit-btn" id="editBtn" onclick="toggleEdit()">✏️ تعديل الأسعار</button>
+  <button class="save-btn" id="saveBtn" onclick="saveEdits()">💾 حفظ التعديلات</button>
+</div>
+
+<div class="table-wrapper">
+  <span class="count-label" id="countLabel">عرض 80 حي</span>
+  <table id="mainTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>الحي</th>
+        <th>المسافة</th>
+        <th>المنطقة</th>
+        <th>رسوم التوصيل</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+    </tbody>
+  </table>
+</div>
+
+<div class="footer-note">📍 المستودع: بن سحاق — كيلو 14، طريق مكة المكرمة، جدة &nbsp;|&nbsp; المسافات تقريبية</div>
+
+<script>
+const neighborhoods = [
+  {rank:1, name:"العين العزيزية", dist:"~2 كم", zone:1, price:25},
+  {rank:2, name:"الإشراف (ك14)", dist:"~2 كم", zone:1, price:25},
+  {rank:3, name:"أم السلم", dist:"~3 كم", zone:1, price:25},
+  {rank:4, name:"السالم", dist:"~3 كم", zone:1, price:25},
+  {rank:5, name:"الروابي", dist:"~5 كم", zone:1, price:35},
+  {rank:6, name:"أبرق الرغامة", dist:"~5 كم", zone:1, price:35},
+  {rank:7, name:"الأمير فواز الجنوبي", dist:"~6 كم", zone:1, price:35},
+  {rank:8, name:"الأمير فواز الشمالي", dist:"~6 كم", zone:1, price:35},
+  {rank:9, name:"النهضة", dist:"~7 كم", zone:1, price:35},
+  {rank:10, name:"القريات", dist:"~7 كم", zone:1, price:35},
+  {rank:11, name:"السلامة", dist:"~8 كم", zone:1, price:35},
+  {rank:12, name:"الجامعة", dist:"~8 كم", zone:1, price:35},
+  {rank:13, name:"العزيزية", dist:"~9 كم", zone:2, price:45},
+  {rank:14, name:"بني مالك", dist:"~9 كم", zone:2, price:45},
+  {rank:15, name:"الرحاب", dist:"~10 كم", zone:2, price:45},
+  {rank:16, name:"مشرفة", dist:"~10 كم", zone:2, price:45},
+  {rank:17, name:"النسيم", dist:"~10 كم", zone:2, price:45},
+  {rank:18, name:"الفيصلية", dist:"~11 كم", zone:2, price:45},
+  {rank:19, name:"الصفا", dist:"~11 كم", zone:2, price:45},
+  {rank:20, name:"الربوة", dist:"~12 كم", zone:2, price:55},
+  {rank:21, name:"البوادي", dist:"~12 كم", zone:2, price:55},
+  {rank:22, name:"الورود", dist:"~13 كم", zone:2, price:55},
+  {rank:23, name:"الشرفية", dist:"~13 كم", zone:2, price:55},
+  {rank:24, name:"الرويس", dist:"~14 كم", zone:2, price:55},
+  {rank:25, name:"السليمانية", dist:"~14 كم", zone:2, price:55},
+  {rank:26, name:"الفيحاء", dist:"~14 كم", zone:2, price:55},
+  {rank:27, name:"الكندرة", dist:"~15 كم", zone:2, price:65},
+  {rank:28, name:"البغدادية", dist:"~15 كم", zone:2, price:65},
+  {rank:29, name:"النزهة", dist:"~15 كم", zone:2, price:65},
+  {rank:30, name:"المروة", dist:"~16 كم", zone:2, price:65},
+  {rank:31, name:"جدة التاريخية", dist:"~16 كم", zone:2, price:65},
+  {rank:32, name:"الحمراء", dist:"~17 كم", zone:2, price:65},
+  {rank:33, name:"الزهراء", dist:"~17 كم", zone:2, price:65},
+  {rank:34, name:"الروضة", dist:"~18 كم", zone:3, price:75},
+  {rank:35, name:"النعيم", dist:"~18 كم", zone:3, price:75},
+  {rank:36, name:"الصالحية", dist:"~18 كم", zone:3, price:75},
+  {rank:37, name:"العمارية", dist:"~19 كم", zone:3, price:75},
+  {rank:38, name:"المرجان", dist:"~19 كم", zone:3, price:75},
+  {rank:39, name:"الشاطئ", dist:"~20 كم", zone:3, price:85},
+  {rank:40, name:"الخالدية", dist:"~20 كم", zone:3, price:85},
+  {rank:41, name:"السروات", dist:"~20 كم", zone:3, price:85},
+  {rank:42, name:"الزهور", dist:"~21 كم", zone:3, price:85},
+  {rank:43, name:"الفردوس", dist:"~21 كم", zone:3, price:85},
+  {rank:44, name:"المنتزهات", dist:"~21 كم", zone:3, price:85},
+  {rank:45, name:"الريان", dist:"~22 كم", zone:3, price:85},
+  {rank:46, name:"الهنداوية", dist:"~22 كم", zone:3, price:85},
+  {rank:47, name:"الصواري", dist:"~22 كم", zone:3, price:85},
+  {rank:48, name:"الرحمانية", dist:"~23 كم", zone:3, price:100},
+  {rank:49, name:"السنابل", dist:"~23 كم", zone:3, price:100},
+  {rank:50, name:"الأندلس", dist:"~23 كم", zone:3, price:100},
+  {rank:51, name:"النخيل", dist:"~24 كم", zone:3, price:100},
+  {rank:52, name:"المنار", dist:"~24 كم", zone:3, price:100},
+  {rank:53, name:"الثغر", dist:"~24 كم", zone:3, price:100},
+  {rank:54, name:"المنتزه", dist:"~25 كم", zone:3, price:100},
+  {rank:55, name:"البغدادية الغربية", dist:"~25 كم", zone:3, price:100},
+  {rank:56, name:"القوزين", dist:"~25 كم", zone:3, price:100},
+  {rank:57, name:"الفلاح", dist:"~26 كم", zone:3, price:115},
+  {rank:58, name:"الصواريخ", dist:"~26 كم", zone:3, price:115},
+  {rank:59, name:"طيبة", dist:"~27 كم", zone:3, price:115},
+  {rank:60, name:"المحجر", dist:"~27 كم", zone:3, price:115},
+  {rank:61, name:"السبيل", dist:"~27 كم", zone:3, price:115},
+  {rank:62, name:"الرحيلي", dist:"~28 كم", zone:4, price:130},
+  {rank:63, name:"الحمدانية", dist:"~28 كم", zone:4, price:130},
+  {rank:64, name:"الشرق", dist:"~29 كم", zone:4, price:130},
+  {rank:65, name:"الخمرة", dist:"~29 كم", zone:4, price:130},
+  {rank:66, name:"الزيمة", dist:"~30 كم", zone:4, price:130},
+  {rank:67, name:"الواجهة البحرية", dist:"~30 كم", zone:4, price:130},
+  {rank:68, name:"المسرة", dist:"~31 كم", zone:4, price:130},
+  {rank:69, name:"الجوهرة", dist:"~31 كم", zone:4, price:150},
+  {rank:70, name:"النسيم الشمالي", dist:"~32 كم", zone:4, price:150},
+  {rank:71, name:"السعادة", dist:"~32 كم", zone:4, price:150},
+  {rank:72, name:"أبحر الشمالية", dist:"~33 كم", zone:4, price:150},
+  {rank:73, name:"أبحر الجنوبية", dist:"~33 كم", zone:4, price:150},
+  {rank:74, name:"الشراع", dist:"~34 كم", zone:4, price:150},
+  {rank:75, name:"النهضة الشمالية", dist:"~34 كم", zone:4, price:150},
+  {rank:76, name:"الياقوت", dist:"~35 كم", zone:4, price:150},
+  {rank:77, name:"الرحاب الشمالي", dist:"~35 كم", zone:4, price:150},
+  {rank:78, name:"الفضل", dist:"~36 كم", zone:4, price:150},
+  {rank:79, name:"الأمواج", dist:"~37 كم", zone:4, price:150},
+  {rank:80, name:"ذهبان", dist:"~40 كم", zone:4, price:150},
+];
+
+const zoneLabels = {1:"قريب جداً", 2:"قريب", 3:"متوسط", 4:"بعيد"};
+const priceColors = {
+  25:"#e8f5e9;color:#1b5e20", 35:"#c8e6c9;color:#1b5e20",
+  45:"#e3f2fd;color:#0d47a1", 55:"#bbdefb;color:#0d47a1",
+  65:"#fff9c4;color:#f57f17", 75:"#ffe082;color:#e65100",
+  85:"#ffccbc;color:#bf360c", 100:"#ffab91;color:#bf360c",
+  115:"#ef9a9a;color:#b71c1c", 130:"#e57373;color:white",
+  150:"#c62828;color:white"
+};
+
+let editMode = false;
+let prices = {};
+
+// Load saved prices from localStorage
+function loadPrices() {
+  const saved = localStorage.getItem('deliveryPrices');
+  if (saved) {
+    prices = JSON.parse(saved);
+  } else {
+    neighborhoods.forEach(n => prices[n.rank] = n.price);
+  }
+}
+
+function getPriceStyle(p) {
+  const keys = Object.keys(priceColors).map(Number).sort((a,b)=>a-b);
+  let closest = keys[0];
+  for (let k of keys) { if (p >= k) closest = k; }
+  return priceColors[closest] || "#e8f5e9;color:#1b5e20";
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  neighborhoods.forEach(n => {
+    const p = prices[n.rank] || n.price;
+    const style = getPriceStyle(p);
+    const [bg, clr] = style.split(';');
+    const tr = document.createElement('tr');
+    tr.dataset.name = n.name;
+    tr.innerHTML = `
+      <td class="rank">${n.rank}</td>
+      <td class="neighborhood">${n.name}</td>
+      <td class="distance">${n.dist}</td>
+      <td><span class="zone-badge zone-${n.zone}">${zoneLabels[n.zone]}</span></td>
+      <td class="price-cell">
+        <span class="price-tag" style="background:${bg.replace('background:','')};${clr}" onclick="editPrice(${n.rank}, this)">${p} ﷼</span>
+        <input class="price-input" id="input-${n.rank}" type="number" value="${p}" min="1" max="999" onblur="confirmPrice(${n.rank})" onkeydown="if(event.key==='Enter')confirmPrice(${n.rank})">
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const vals = Object.values(prices);
+  document.getElementById('min-price').textContent = Math.min(...vals) + ' ﷼';
+  document.getElementById('max-price').textContent = Math.max(...vals) + ' ﷼';
+}
+
+function toggleEdit() {
+  editMode = !editMode;
+  document.getElementById('editBtn').style.display = editMode ? 'none' : 'block';
+  document.getElementById('saveBtn').style.display = editMode ? 'block' : 'none';
+  document.getElementById('editNotice').style.display = editMode ? 'block' : 'none';
+  document.getElementById('mainTable').classList.toggle('edit-mode', editMode);
+  if (!editMode) renderTable();
+}
+
+function editPrice(rank, el) {
+  if (!editMode) return;
+  el.style.display = 'none';
+  const input = document.getElementById('input-' + rank);
+  input.style.display = 'inline-block';
+  input.focus();
+  input.select();
+}
+
+function confirmPrice(rank) {
+  const input = document.getElementById('input-' + rank);
+  const val = parseInt(input.value);
+  if (!isNaN(val) && val > 0) prices[rank] = val;
+  input.style.display = 'none';
+  // re-render just this row's tag
+  const tag = input.previousElementSibling;
+  const p = prices[rank];
+  const style = getPriceStyle(p);
+  const [bg, clr] = style.split(';');
+  tag.style.background = bg.replace('background:','');
+  tag.style.color = clr.replace('color:','');
+  tag.textContent = p + ' ﷼';
+  tag.style.display = 'inline-flex';
+  updateStats();
+}
+
+function saveEdits() {
+  localStorage.setItem('deliveryPrices', JSON.stringify(prices));
+  toggleEdit();
+  alert('✅ تم حفظ الأسعار بنجاح!');
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.trim();
+  const rows = document.querySelectorAll('#tableBody tr');
+  let visible = 0;
+  rows.forEach(r => {
+    const name = r.dataset.name || '';
+    if (!q || name.includes(q)) { r.classList.remove('hidden'); visible++; }
+    else r.classList.add('hidden');
+  });
+  document.getElementById('countLabel').textContent = `عرض ${visible} حي`;
+  document.getElementById('total-count').textContent = visible;
+}
+
+loadPrices();
+renderTable();
+</script>
+</body>
+</html>
